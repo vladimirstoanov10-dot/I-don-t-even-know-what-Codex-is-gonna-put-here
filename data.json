@@ -1,0 +1,74 @@
+{
+  "version": "1.0.0",
+  "notes": [
+    {
+      "id": "n-1",
+      "type": "found",
+      "color": "lime",
+      "text": "A perfect circle of frost on the train window.",
+      "place": "Southbound platform",
+      "tags": [
+        "weather",
+        "train"
+      ],
+      "createdAt": "2026-12-18T08:42:00.000Z"
+    },
+    {
+      "id": "n-2",
+      "type": "thought",
+      "color": "blue",
+      "text": "Maybe quiet is not the absence of sound. Maybe it is the first sound you finally hear.",
+      "place": "At home",
+      "tags": [
+        "quiet",
+        "attention"
+      ],
+      "createdAt": "2026-12-17T22:17:00.000Z"
+    },
+    {
+      "id": "n-3",
+      "type": "found",
+      "color": "orange",
+      "text": "Blue paint on a yellow mailbox.",
+      "place": "Linden street",
+      "tags": [
+        "color",
+        "street"
+      ],
+      "createdAt": "2026-12-16T16:05:00.000Z"
+    },
+    {
+      "id": "n-4",
+      "type": "thought",
+      "color": "pink",
+      "text": "The best ideas arrive dressed as interruptions.",
+      "place": "Corner table",
+      "tags": [
+        "ideas"
+      ],
+      "createdAt": "2026-12-15T11:30:00.000Z"
+    }
+  ],
+  "archive": [],
+  "activity": [
+    1,
+    3,
+    2,
+    5,
+    4,
+    2,
+    3
+  ],
+  "events": [
+    {
+      "type": "archived",
+      "noteId": "n-26ee5e9e",
+      "at": "2026-12-28T14:10:07.726Z"
+    },
+    {
+      "type": "created",
+      "noteId": "n-26ee5e9e",
+      "at": "2026-12-28T14:10:07.721Z"
+    }
+  ]
+}

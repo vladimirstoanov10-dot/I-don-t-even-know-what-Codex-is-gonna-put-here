@@ -1,53 +1,8 @@
-const notesList = document.querySelector('#notesList');
-const filters = document.querySelector('#filters');
-const dialog = document.querySelector('#noteDialog');
-const prompts = [
-  'What is the oldest thing you can see from where you are sitting?',
-  'Find a color that does not belong, but works anyway.',
-  'What sound is happening at the very edge of your attention?',
-  'Notice one thing that was made by hand.'
-];
-let promptIndex = 0;
-
-filters.addEventListener('click', (event) => {
-  const button = event.target.closest('.pill');
-  if (!button) return;
-  document.querySelectorAll('.pill').forEach((pill) => pill.classList.remove('active'));
-  button.classList.add('active');
-  const filter = button.dataset.filter;
-  document.querySelectorAll('.note-card').forEach((card) => {
-    card.hidden = filter !== 'all' && card.dataset.type !== filter;
-  });
-});
-
-document.querySelector('#addNote').addEventListener('click', () => dialog.showModal());
-document.querySelector('#noteForm').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const text = document.querySelector('#noteText').value.trim();
-  const place = document.querySelector('#notePlace').value.trim() || 'Somewhere nearby';
-  const type = document.querySelector('#noteType').value;
-  const label = type === 'found' ? 'FOUND' : 'THOUGHT';
-  const card = document.createElement('article');
-  card.className = 'note-card';
-  card.dataset.type = type;
-  card.innerHTML = `<div class="card-meta"><span class="tag ${type}-tag">${label}</span><span class="mono muted">NOW · 18 NOV</span></div><p class="note-copy">${text.replace(/[<>]/g, '')}</p><div class="card-footer"><span class="location">↗ ${place.replace(/[<>]/g, '')}</span><button class="more" aria-label="More actions">•••</button></div>`;
-  notesList.prepend(card);
-  dialog.close();
-  event.target.reset();
-});
-
-document.querySelector('#shufflePrompt').addEventListener('click', (event) => {
-  promptIndex = (promptIndex + 1) % prompts.length;
-  const text = event.currentTarget.previousElementSibling;
-  text.style.opacity = '0';
-  setTimeout(() => { text.textContent = prompts[promptIndex]; text.style.opacity = '1'; }, 140);
-});
-
-document.querySelector('#themeToggle').addEventListener('click', () => document.body.classList.toggle('light'));
-document.querySelector('#loadMore').addEventListener('click', (event) => {
-  event.currentTarget.textContent = 'You have reached the beginning ↑';
-  event.currentTarget.style.color = 'var(--lime)';
-});
-
-const today = new Date();
-document.querySelector('#today').textContent = today.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase() + ' / ' + String(today.getDate()).padStart(2, '0') + ' ' + today.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+const state={view:'inbox',notes:[],archive:[],insights:null,query:'',type:'all',sort:'newest'};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+async function api(path,options={}){const res=await fetch(path,{headers:{'Content-Type':'application/json'},...options});if(!res.ok){const e=await res.json().catch(()=>({error:'Request failed'}));throw Error(e.error||'Request failed')}return res.status===204?null:res.json()}function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400)}function setSync(t='All changes saved',bad=false){$('#syncText').textContent=t;$('.sync-status i').style.background=bad?'var(--orange)':'var(--lime)'}function date(v){const d=new Date(v);return d.toLocaleDateString('en-US',{day:'2-digit',month:'short'}).toUpperCase()+' · '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false})}
+function card(n){const thought=n.type==='thought';return `<article class="note-card" data-color="${esc(n.color)}"><div class="card-meta"><span class="tag ${thought?'thought-tag':'found-tag'}">${thought?'THOUGHT':'FOUND'}</span><span class="mono muted">${date(n.createdAt)}</span></div>${thought?`<p class="note-copy">${esc(n.text)}</p>`:`<h3>${esc(n.text).replace(/\n/g,'<br>')}</h3>`}<div class="card-footer"><span>${n.place?'↗ '+esc(n.place):'↗ Somewhere nearby'} ${n.tags?.length?` · #${esc(n.tags[0])}`:''}</span><span class="card-actions"><button data-action="edit" data-id="${n.id}">Edit</button><button data-action="archive" data-id="${n.id}">Archive</button></span></div></article>`}
+function renderNotes(){let a=[...state.notes];if(state.query){const q=state.query.toLowerCase();a=a.filter(n=>[n.text,n.place,...n.tags].join(' ').toLowerCase().includes(q))}if(state.type!=='all')a=a.filter(n=>n.type===state.type);if(state.sort==='oldest')a.reverse();if(state.sort==='az')a.sort((x,y)=>x.text.localeCompare(y.text));$('#notesGrid').innerHTML=a.map(card).join('');$('#resultCount').textContent=a.length;$('#emptyState').hidden=a.length>0}function renderAll(){renderNotes();$('#archiveGrid').innerHTML=state.archive.map(card).join('');$('#archiveCount').textContent=state.archive.length+' NOTES';const i=state.insights||{};$('#totalStat').textContent=i.total??'—';$('#weekStat').textContent=i.thisWeek??'—';$('#streakStat').innerHTML=(i.streak??'—')+' <small>days</small>';$('#spark').innerHTML=(i.activity||[]).map(n=>`<i style="height:${Math.max(8,n*7)}px"></i>`).join('');$('#bestDay').textContent=i.bestDay||'—';$('#barChart').innerHTML=(i.activity||[]).map((n,x)=>`<i style="height:${Math.max(5,n*14)}px"><span>${['M','T','W','T','F','S','S'][x]}</span></i>`).join('');$('#placesList').innerHTML=(i.places||[]).map(p=>`<div class="rank-row"><span>${esc(p.name)}</span><span>${p.count} notes</span></div>`).join('')||'<p class="muted">Collect a few notes to see patterns.</p>';$('#tagsList').innerHTML=(i.tags||[]).map(t=>`<span>#${esc(t.name)} · ${t.count}</span>`).join('')||'<span>No tags yet</span>';$('#inboxCount').textContent=state.notes.length;$('#allCount').textContent=state.notes.length+state.archive.length;$('#foundCount').textContent=state.notes.filter(n=>n.type==='found').length;$('#thoughtCount').textContent=state.notes.filter(n=>n.type==='thought').length}
+async function refresh(){const d=await api('/api/bootstrap');state.notes=d.notes;state.archive=d.archive;state.insights=d.insights;renderAll();$('#apiHealth').textContent='API ONLINE · '+d.meta.version}function openEditor(n=null){$('#editId').value=n?.id||'';$('#dialogTitle').textContent=n?'Edit this note':'What did you notice?';$('#noteText').value=n?.text||'';$('#notePlace').value=n?.place||'';$('#noteTags').value=(n?.tags||[]).join(', ');$('#noteType').value=n?.type||'found';$('#noteColor').value=n?.color||'lime';$('#noteDialog').showModal()}
+async function save(e){e.preventDefault();const id=$('#editId').value,p={type:$('#noteType').value,color:$('#noteColor').value,text:$('#noteText').value.trim(),place:$('#notePlace').value.trim(),tags:$('#noteTags').value.split(',').map(x=>x.trim()).filter(Boolean)};if(!p.text)return;setSync('Saving…');try{if(id)await api('/api/notes/'+id,{method:'PATCH',body:JSON.stringify(p)});else await api('/api/notes',{method:'POST',body:JSON.stringify(p)});$('#noteDialog').close();await refresh();setSync();toast(id?'Note updated':'Note saved')}catch(e){setSync('Save failed',true);toast(e.message)}}async function action(e){const b=e.target.closest('[data-action]');if(!b)return;if(b.dataset.action==='edit'){openEditor([...state.notes,...state.archive].find(n=>n.id===b.dataset.id));return}try{await api('/api/notes/'+b.dataset.id+'/archive',{method:'POST'});await refresh();toast('Note moved to archive')}catch(e){toast(e.message)}}
+function view(v){state.view=v;$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('#inboxView').hidden=v!=='inbox';$('#archiveView').hidden=v!=='archive';$('#insightsView').hidden=v!=='insights';const t={inbox:['Inbox','Inbox <em>today.</em>'],archive:['Archive','Set <em>aside.</em>'],insights:['Insights','Look <em>closer.</em>']}[v];$('#viewTitle').textContent=t[0];$('#pageTitle').innerHTML=t[1]}
+$$('.nav-item').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));$('#notesGrid').addEventListener('click',action);$('#archiveGrid').addEventListener('click',action);$('#addNote').addEventListener('click',()=>openEditor());$('#emptyAdd').addEventListener('click',()=>openEditor());$('#noteForm').addEventListener('submit',save);$('#closeDialog').addEventListener('click',()=>$('#noteDialog').close());$('#settingsBtn').addEventListener('click',()=>$('#settingsDialog').showModal());$('#themeToggle').addEventListener('click',()=>document.body.classList.toggle('light'));$('#searchInput').addEventListener('input',e=>{state.query=e.target.value;renderNotes()});$('#typeFilter').addEventListener('change',e=>{state.type=e.target.value;renderNotes()});$('#sortFilter').addEventListener('change',e=>{state.sort=e.target.value;renderNotes()});$('#refreshInsights').addEventListener('click',async()=>{await refresh();toast('Insights refreshed')});$('#exportBtn').addEventListener('click',async()=>{const d=await api('/api/export'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='field-notes-export.json';a.click();toast('Export downloaded')});document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#searchInput').focus()}if(e.key.toLowerCase()==='n'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))openEditor()});refresh().catch(e=>{setSync('API unavailable',true);toast(e.message)});
