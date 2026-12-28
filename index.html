@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101114" />
+    <title>Field Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Field Notes home">
+          <span class="brand-mark"><i></i><i></i><i></i></span>
+          <span>field notes</span>
+        </a>
+        <div class="top-actions">
+          <span class="date mono" id="today">MON / 18 NOV</span>
+          <button class="icon-btn" id="themeToggle" aria-label="Toggle color theme">◐</button>
+          <button class="avatar" aria-label="Open profile">AM</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">A small place for big observations</p>
+          <h1>Notice<br /><em>more.</em></h1>
+        </div>
+        <div class="hero-note">
+          <span class="line"></span>
+          <p>Collect the things that would<br />otherwise slip through.</p>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Collection controls">
+        <div class="filter-pills" id="filters">
+          <button class="pill active" data-filter="all">All notes <span>12</span></button>
+          <button class="pill" data-filter="found">Found <span>07</span></button>
+          <button class="pill" data-filter="thought">Thoughts <span>05</span></button>
+        </div>
+        <button class="add-button" id="addNote"><span>+</span> Add note</button>
+      </section>
+
+      <section class="content-grid">
+        <div class="notes-column">
+          <div class="section-heading"><h2>Recent notes</h2><span class="mono muted">SORTED BY TIME</span></div>
+          <div class="notes-list" id="notesList">
+            <article class="note-card featured" data-type="found">
+              <div class="card-meta"><span class="tag found-tag">FOUND</span><span class="mono muted">08:42 · 18 NOV</span></div>
+              <h3>A perfect circle of frost<br />on the train window.</h3>
+              <div class="card-footer"><span class="location">↗ Southbound platform</span><button class="more" aria-label="More actions">•••</button></div>
+            </article>
+            <article class="note-card" data-type="thought">
+              <div class="card-meta"><span class="tag thought-tag">THOUGHT</span><span class="mono muted">22:17 · 17 NOV</span></div>
+              <p class="note-copy">Maybe quiet is not the absence of sound. Maybe it is the first sound you finally hear.</p>
+              <div class="card-footer"><span class="location">↗ At home</span><button class="more" aria-label="More actions">•••</button></div>
+            </article>
+            <article class="note-card" data-type="found">
+              <div class="card-meta"><span class="tag found-tag">FOUND</span><span class="mono muted">16:05 · 16 NOV</span></div>
+              <h3>Blue paint on a<br />yellow mailbox.</h3>
+              <div class="card-footer"><span class="location">↗ Linden street</span><button class="more" aria-label="More actions">•••</button></div>
+            </article>
+            <article class="note-card" data-type="thought">
+              <div class="card-meta"><span class="tag thought-tag">THOUGHT</span><span class="mono muted">11:30 · 15 NOV</span></div>
+              <p class="note-copy">The best ideas arrive dressed as interruptions.</p>
+              <div class="card-footer"><span class="location">↗ Corner table</span><button class="more" aria-label="More actions">•••</button></div>
+            </article>
+          </div>
+          <button class="load-more" id="loadMore">Load older notes <span>↓</span></button>
+        </div>
+
+        <aside class="side-column">
+          <div class="streak-card">
+            <div class="streak-top"><span class="eyebrow">Your rhythm</span><span class="pulse-dot"></span></div>
+            <div class="streak-number">06 <span>days</span></div>
+            <p>Keep looking. You are building a habit of attention.</p>
+            <div class="week" aria-label="Six day streak"><span class="done">M</span><span class="done">T</span><span class="done">W</span><span class="done">T</span><span class="done">F</span><span class="done">S</span><span>S</span></div>
+          </div>
+          <div class="prompt-card">
+            <span class="eyebrow">Try this today</span>
+            <p>What is the oldest thing you can see from where you are sitting?</p>
+            <button id="shufflePrompt" class="text-button">New prompt <span>↗</span></button>
+          </div>
+          <div class="tiny-quote"><span>“</span><p>Attention is the beginning of devotion.</p><small>— Mary Oliver</small></div>
+        </aside>
+      </section>
+      <footer class="footer"><span>FIELD NOTES / 2024</span><span>MADE FOR THE CURIOUS</span></footer>
+    </main>
+
+    <dialog id="noteDialog">
+      <form method="dialog" id="noteForm">
+        <button class="close-dialog" value="cancel" aria-label="Close">×</button>
+        <p class="eyebrow">Add to the collection</p>
+        <h2>What did you notice?</h2>
+        <label>Type<select id="noteType"><option value="found">Found</option><option value="thought">Thought</option></select></label>
+        <label>Your note<textarea id="noteText" rows="4" placeholder="A detail worth keeping…" required></textarea></label>
+        <label>Where <input id="notePlace" placeholder="Somewhere nearby" /></label>
+        <button class="submit-button" value="default">Save note <span>↗</span></button>
+      </form>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
